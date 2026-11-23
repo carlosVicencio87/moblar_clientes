@@ -200,6 +200,30 @@ class ClienteApi {
     return LlegadaCita.fromJson(cuerpo);
   }
 
+  /// POST /api/cliente/citas/:id/llegada — "Confirmar que está aquí": manda la
+  /// ubicación del teléfono UNA vez; el servidor la compara con la del
+  /// arquitecto y no la guarda.
+  Future<RespuestaProximidad> confirmarLlegada(
+    String token,
+    String citaId, {
+    required double lat,
+    required double lng,
+    required double precision,
+  }) async {
+    final r = await _enviar(() => _http.post(
+          Uri.parse('$_base/api/cliente/citas/$citaId/llegada'),
+          headers: _headers(token: token, json: true),
+          body: jsonEncode({'lat': lat, 'lng': lng, 'precision': precision}),
+        ));
+    if (r.statusCode == 401) throw const SesionTerminada();
+    final cuerpo = _cuerpo(r);
+    final resp = RespuestaProximidad.fromJson(cuerpo);
+    if (r.statusCode != 200 || resp.resultado.isEmpty) {
+      throw ErrorServidor(_errorDe(cuerpo) ?? 'No pudimos confirmar la llegada. Intenta de nuevo.');
+    }
+    return resp;
+  }
+
   Future<Uri> urlPdf(String token, String cotizacionId) async {
     final r = await _enviar(() => _http.get(
           Uri.parse('$_base/api/cliente/cotizaciones/$cotizacionId/pdf'),

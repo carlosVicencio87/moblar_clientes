@@ -1477,9 +1477,11 @@ class Comprobante {
 
 /// QR de llegada del arquitecto (GET /api/cliente/citas/:id/llegada).
 ///
-/// El QR solo existe cuando el arquitecto ya está a menos de 300 m del
-/// domicilio (lo decide el servidor). `estado`: no_aplica | esperando | listo |
-/// renovar | llego.
+/// El QR solo existe cuando el servidor ya comprobó la llegada: el arquitecto
+/// a menos de 300 m del domicilio, o (proximidad, 2026-11-22) el cliente
+/// confirmó con su ubicación que están juntos. `estado`: no_aplica | esperando
+/// | confirmar | listo | renovar | llego. "confirmar" = mostrar el botón
+/// "Confirmar que está aquí".
 class LlegadaCita {
   const LlegadaCita({required this.estado, required this.texto, this.qr, this.codigo});
 
@@ -1490,11 +1492,30 @@ class LlegadaCita {
 
   bool get listo => estado == 'listo' && qr != null && codigo != null;
 
+  /// El arquitecto tocó "Llegué" y el cliente puede confirmar con su ubicación.
+  bool get confirmar => estado == 'confirmar';
+
   factory LlegadaCita.fromJson(Map<String, dynamic> j) => LlegadaCita(
         estado: j['estado'] is String ? j['estado'] as String : 'no_aplica',
         texto: j['texto'] is String ? j['texto'] as String : '',
         qr: j['qr'] is String ? j['qr'] as String : null,
         codigo: j['codigo'] is String ? j['codigo'] as String : null,
+      );
+}
+
+/// Lo que respondió POST /api/cliente/citas/:id/llegada ("Confirmar que está
+/// aquí"). `resultado`: ok | sin_lectura | lectura_vieja | precision_baja | lejos.
+class RespuestaProximidad {
+  const RespuestaProximidad({required this.resultado, required this.texto});
+
+  final String resultado;
+  final String texto;
+
+  bool get ok => resultado == 'ok';
+
+  factory RespuestaProximidad.fromJson(Map<String, dynamic> j) => RespuestaProximidad(
+        resultado: j['resultado'] is String ? j['resultado'] as String : '',
+        texto: j['texto'] is String ? j['texto'] as String : '',
       );
 }
 

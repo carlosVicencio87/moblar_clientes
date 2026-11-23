@@ -161,6 +161,23 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// "Confirmar que está aquí" (proximidad): ver [ClienteApi.confirmarLlegada].
+  Future<RespuestaProximidad> confirmarLlegada(
+    String citaId, {
+    required double lat,
+    required double lng,
+    required double precision,
+  }) async {
+    final token = _token;
+    if (token == null) throw const SesionTerminada();
+    try {
+      return await api.confirmarLlegada(token, citaId, lat: lat, lng: lng, precision: precision);
+    } on SesionTerminada catch (e) {
+      await _cerrar(aviso: e.mensaje);
+      rethrow;
+    }
+  }
+
   Future<Uri> urlPdf(String cotizacionId) async {
     final token = _token;
     if (token == null) throw const SesionTerminada();
