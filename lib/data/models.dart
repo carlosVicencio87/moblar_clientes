@@ -451,9 +451,9 @@ class OfertaVisita {
       );
 }
 
-/// Pago a meses sin intereses (2026-11-10): antes de generar el link de Clip,
-/// dos super admin y el arquitecto lo autorizan con su PIN. Lo que dice el
-/// ERP (msiParaCliente en cobroMsi.ts).
+/// Pago a meses sin intereses: el ERP lo autoriza con una verificación
+/// automática (2026-12-06, sin firmas con PIN). Lo que dice el ERP
+/// (msiParaCliente en cobroMsi.ts).
 class MsiCompra {
   const MsiCompra({
     required this.estado,

@@ -277,7 +277,8 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
       final link = r.link;
       final msi = r.compra.msi;
       if (link == null && msi != null) {
-        // A meses: se revisa antes de generar el link (3 firmas con PIN).
+        // A meses sin link: la verificación automática pasó pero Clip no respondió;
+        // la compra queda con «Pagar ahora» (2026-12-06: ya sin firmas con PIN).
         messenger.showSnackBar(SnackBar(content: Text(msi.mensaje), duration: const Duration(seconds: 8)));
         Navigator.of(context).pop(true);
         return;
@@ -667,16 +668,6 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
             ),
           ),
         ],
-        if (metodo == 'tarjeta' && _aMeses)
-          const Padding(
-            key: Key('avisoRevisionMsi'),
-            padding: EdgeInsets.only(top: 4),
-            child: Text(
-              'Por tu seguridad revisamos cada pago a meses antes de generar tu link '
-              '(lunes a sábado de 8:00 a 18:00). Te avisamos cuando esté listo para pagar.',
-              style: TextStyle(fontSize: 12, color: MoblarColors.textMuted),
-            ),
-          ),
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('confirmarCompra'),
@@ -685,7 +676,7 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : Icon(metodo == 'tarjeta' ? Icons.credit_card : Icons.check),
           label: Text(switch (metodo) {
-            'tarjeta' when _aMeses => 'Solicitar pago a $_plazo meses',
+            'tarjeta' when _aMeses => 'Pagar a $_plazo meses',
             'tarjeta' => c == null ? 'Pagar con Clip' : 'Pagar ${dinero(c.cobro)} con Clip',
             'transferencia' => 'Ya hice la transferencia',
             _ => 'Confirmar pago en efectivo',
@@ -903,10 +894,10 @@ class PagoSinTerminar extends StatelessWidget {
   }
 }
 
-/// Pago a meses sin intereses (2026-11-10): antes del link de Clip, dos super
-/// admin y tu arquitecto lo autorizan. Mientras tanto, "en revisión"; ya
-/// autorizado, «Pagar ahora» genera el link (30 minutos) con los montos
-/// autorizados.
+/// Pago a meses sin intereses: desde 2026-12-06 el ERP lo autoriza solo (sin
+/// firmas con PIN ni horario de revisión) y el link sale al momento. Esta
+/// tarjeta queda para «Pagar ahora» / «Abrir mi pago otra vez» mientras siga
+/// el plazo de 2 días hábiles; el link dura 30 minutos con los montos autorizados.
 class TarjetaMsi extends StatefulWidget {
   const TarjetaMsi({super.key, required this.compraId, required this.msi, this.pagar, this.abrir});
 
