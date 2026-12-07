@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moblar_clientes/data/models.dart';
 import 'package:moblar_clientes/ui/widgets/adquirir_real.dart';
 
-/// Pago a meses (2026-11-10): antes del link, 3 firmas con PIN en el ERP.
+/// Pago a meses: la tarjeta de la compra («Pagar ahora») según lo que diga el ERP.
 void main() {
   Map<String, dynamic> compra(Map<String, dynamic>? msi, {String estado = 'pendiente'}) => {
         'id': 'k1',

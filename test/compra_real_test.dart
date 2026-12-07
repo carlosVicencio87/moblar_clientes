@@ -418,9 +418,9 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     await tester.tap(find.byKey(const Key('plazo-6')));
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    // A meses se SOLICITA: el link sale hasta que lo autorizan (2026-11-10).
-    expect(find.text('Solicitar pago a 6 meses'), findsOneWidget);
-    expect(find.byKey(const Key('avisoRevisionMsi')), findsOneWidget);
+    // A meses (2026-12-06): se autoriza solo y el link sale al momento.
+    expect(find.text('Pagar a 6 meses'), findsOneWidget);
+    expect(find.byKey(const Key('avisoRevisionMsi')), findsNothing);
     expect(find.byKey(const Key('mensualidadCompra')), findsOneWidget);
     await tester.tap(find.byKey(const Key('confirmarCompra')));
     for (var i = 0; i < 4; i++) {
@@ -433,7 +433,7 @@ void main() {
     expect(find.byKey(const Key('esperandoClip')), findsOneWidget);
   });
 
-  testWidgets('a meses: el ERP lo deja en revisión, sin link (3 firmas con PIN)', (tester) async {
+  testWidgets('a meses: si el ERP no trae link, la compra queda con su aviso', (tester) async {
     Uri? abierto;
     // Encima de un home: al cerrarse la página, el aviso queda en el home.
     Future<void> abrirEncima(WidgetTester tester, Widget pagina) async {
