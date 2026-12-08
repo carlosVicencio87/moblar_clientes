@@ -201,6 +201,9 @@ class PagoVisita {
 /// el precio de contado; el servidor calcula el precio de lista (24 MSI en
 /// Clip) con la única fórmula aprobada. Aquí solo se lee: nunca se recalcula.
 /// Es una cotización comercial temprana: va en la pestaña Cotizaciones.
+/// Tope de opciones por oferta (mismo CHECK que la base: 1 a 4).
+const maxOpcionesOferta = 4;
+
 class OfertaVisita {
   const OfertaVisita({
     this.citaId = '',
@@ -268,7 +271,7 @@ class OfertaVisita {
   List<CompraOferta> comprasDe(int opcion) =>
       [for (final c in compras) if (c.opciones.contains(opcion < 1 ? 1 : opcion)) c];
 
-  /// A3: número de opción (1 a 3); 0 = la oferta no tiene varias opciones.
+  /// A3: número de opción (1 a 4; la 4 llega con las ofertas adicionales); 0 = la oferta no tiene varias opciones.
   final int opcion;
 
   /// A3: notas del arquitecto para esta opción.
@@ -277,7 +280,7 @@ class OfertaVisita {
   /// A3: notas generales de la oferta (las mismas en todas las opciones).
   final String? notasGenerales;
 
-  /// A3: las opciones (solo si son 2 o 3; con una sola, la oferta es esta).
+  /// A3: las opciones (solo si son 2 a 4; con una sola, la oferta es esta).
   final List<OfertaVisita> opciones;
 
   /// Llave de la compra de la demo: la cita, o la cita y la opción (#2, #3).
@@ -366,7 +369,7 @@ class OfertaVisita {
     final opciones = [
       for (final op in _lista(j['opciones']))
         OfertaVisita._variantes({...j, ...op}, opcion: (_n(op['numero']) ?? 0).toInt()),
-    ].where((o) => o.completa && o.opcion >= 1 && o.opcion <= 3).toList()
+    ].where((o) => o.completa && o.opcion >= 1 && o.opcion <= maxOpcionesOferta).toList()
       ..sort((a, b) => a.opcion.compareTo(b.opcion));
     return OfertaVisita._variantes(j, opciones: opciones.length >= 2 ? opciones : const []);
   }
