@@ -20,6 +20,12 @@ class MoblarColors {
   static const textPrimary = Color(0xFF0F172A);
   static const textSecondary = Color(0xFF475569);
   static const textMuted = Color(0xFF94A3B8);
+
+  // Propuesta A · Calma (2026-12-11): fondo claro, tarjetas suaves y el
+  // petróleo oscuro para el botón principal y las cifras.
+  static const fondo = Color(0xFFF4F7F8);
+  static const ahorro = Color(0xFF1F5F4A);
+  static const ahorroSoft = Color(0xFFE3EFEA);
 }
 
 ThemeData moblarTheme() {
@@ -34,9 +40,9 @@ ThemeData moblarTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: MoblarColors.surfaceSubtle,
+    scaffoldBackgroundColor: MoblarColors.fondo,
     appBarTheme: const AppBarTheme(
-      backgroundColor: MoblarColors.surface,
+      backgroundColor: MoblarColors.fondo,
       foregroundColor: MoblarColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 1,
@@ -47,8 +53,8 @@ ThemeData moblarTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: MoblarColors.border),
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Color(0xFFEDF1F3)),
       ),
     ),
     navigationBarTheme: const NavigationBarThemeData(
@@ -57,8 +63,10 @@ ThemeData moblarTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        backgroundColor: MoblarColors.primaryDark,
+        foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),

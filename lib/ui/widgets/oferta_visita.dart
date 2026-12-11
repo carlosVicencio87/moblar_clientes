@@ -294,7 +294,7 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'COTIZACIÓN COMERCIAL',
+                  'TU PROPUESTA',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -351,7 +351,8 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
                   _OtrasOpciones(
                     oferta: v,
                     plazo: _plazo,
-                    onElegir: (p) => setState(() => _plazo = p),
+                    // Compra real: la forma de pago se elige una sola vez, al adquirir.
+                    onElegir: real ? null : (p) => setState(() => _plazo = p),
                   ),
                 ],
                 if (real) ...[
@@ -379,7 +380,7 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
                       texto: sinTerminar.isNotEmpty
                           ? 'Pagar de nuevo'
                           : _ofertas.length < 2
-                              ? 'Adquirir esta cotización'
+                              ? 'Adquirir mi mueble'
                               : yaAdquirida
                                   ? 'Adquirir otra opción'
                                   : 'Adquirir',
@@ -414,7 +415,7 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
                       ),
                     ),
                     icon: const Icon(Icons.shopping_bag_outlined),
-                    label: Text(o.opcion >= 1 ? 'Adquirir la opción ${o.opcion}' : 'Adquirir esta cotización'),
+                    label: Text(o.opcion >= 1 ? 'Adquirir la opción ${o.opcion}' : 'Adquirir mi mueble'),
                   ),
                 ],
                 // La cotización formal va en la opción a la que corresponde.
@@ -924,31 +925,71 @@ class PrecioAdquirido extends StatelessWidget {
   }
 }
 
-class _Precios extends StatelessWidget {
+/// Propuesta A · Calma (2026-12-11): una sola cifra grande, la de contado,
+/// con lo que ahorra; los meses en una línea y el desglose (lista, descuento
+/// e IVA) a un toque. Con factura el desglose se abre solo, para que el IVA
+/// se vea en su renglón.
+class _Precios extends StatefulWidget {
   const _Precios({required this.oferta});
 
   final OfertaVisita oferta;
 
   @override
+  State<_Precios> createState() => _PreciosState();
+}
+
+class _PreciosState extends State<_Precios> {
+  /// null = lo decide la factura (abierto con IVA); si no, lo que tocó.
+  bool? _abierto;
+
+  @override
   Widget build(BuildContext context) {
-    final o = oferta;
-    const verde = Color(0xFF065F46);
+    final o = widget.oferta;
+    final abierto = _abierto ?? (o.iva > 0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          o.iva > 0 ? 'Precio de lista (IVA incluido)' : 'Precio de lista',
-          style: const TextStyle(fontSize: 12, color: MoblarColors.textMuted),
+        const Text(
+          'De contado (efectivo o transferencia)',
+          style: TextStyle(fontSize: 13, color: MoblarColors.textSecondary),
         ),
-        Text(
-          dinero(o.precioLista),
-          key: const Key('precioListaOferta'),
-          style: const TextStyle(
-            fontSize: 22,
-            height: 1.1,
-            fontWeight: FontWeight.w700,
-            color: MoblarColors.primaryDark,
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    dinero(o.precioContado),
+                    key: const Key('precioContadoOferta'),
+                    style: const TextStyle(
+                      fontSize: 34,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                      color: MoblarColors.primaryDark,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (o.descuento > 0) ...[
+              const SizedBox(width: 8),
+              Container(
+                key: const Key('ahorroOferta'),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: MoblarColors.ahorroSoft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  'Ahorras ${dinero(o.descuento)}',
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: MoblarColors.ahorro),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 2),
         Text(
@@ -956,74 +997,67 @@ class _Precios extends StatelessWidget {
           key: const Key('mensualidadOferta'),
           style: const TextStyle(color: MoblarColors.textSecondary),
         ),
-        const SizedBox(height: 12),
-        Container(
-          key: const Key('contadoOferta'),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFD1FAE5),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Renglon(
-                clave: const Key('descuentoContadoOferta'),
-                etiqueta: 'Aprovecha tu descuento de contado',
-                valor: '−${dinero(o.descuento)} (${o.descuentoPct.toStringAsFixed(1)}%)',
-                fuerte: true,
-              ),
-              if (o.iva > 0) ...[
-                const SizedBox(height: 6),
-                _Renglon(
-                  clave: const Key('subtotalOferta'),
-                  etiqueta: 'Precio de tu mueble',
-                  valor: dinero(o.subtotal),
-                ),
-                _Renglon(
-                  clave: const Key('ivaOferta'),
-                  etiqueta: 'IVA (${o.ivaPct.round()}%)',
-                  valor: dinero(o.iva),
-                ),
-              ],
-              const SizedBox(height: 6),
-              // Etiqueta y monto en renglones distintos: a 28 el monto no cabe
-              // junto a la etiqueta en pantallas angostas; si aun así no
-              // cabe, se reduce.
-              const Text(
-                'Precio de contado',
-                style: TextStyle(fontWeight: FontWeight.w700, color: verde),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    dinero(o.precioContado),
-                    key: const Key('precioContadoOferta'),
-                    style: const TextStyle(
-                      fontSize: 28,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      color: verde,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'El precio más bajo: pagando en efectivo o por transferencia.',
-                style: TextStyle(fontSize: 12, color: verde),
-              ),
-            ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const Key('verDesgloseOferta'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 44),
+              textStyle: const TextStyle(fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
+            ),
+            onPressed: () => setState(() => _abierto = !abierto),
+            child: Text(abierto ? 'Ocultar desglose' : 'Ver desglose'),
           ),
         ),
+        if (abierto)
+          Container(
+            key: const Key('desgloseOferta'),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            decoration: BoxDecoration(
+              color: MoblarColors.primarySoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Renglon(
+                  clave: const Key('precioListaOferta'),
+                  etiqueta: o.iva > 0 ? 'Precio de lista (IVA incluido)' : 'Precio de lista',
+                  valor: dinero(o.precioLista),
+                ),
+                _Renglon(
+                  clave: const Key('descuentoContadoOferta'),
+                  etiqueta: 'Descuento de contado',
+                  valor: '−${dinero(o.descuento)} (${o.descuentoPct.toStringAsFixed(1)}%)',
+                ),
+                if (o.iva > 0) ...[
+                  _Renglon(
+                    clave: const Key('subtotalOferta'),
+                    etiqueta: 'Precio de tu mueble',
+                    valor: dinero(o.subtotal),
+                  ),
+                  _Renglon(
+                    clave: const Key('ivaOferta'),
+                    etiqueta: 'IVA (${o.ivaPct.round()}%)',
+                    valor: dinero(o.iva),
+                  ),
+                ],
+                _Renglon(
+                  clave: const Key('totalContadoOferta'),
+                  etiqueta: 'Precio de contado',
+                  valor: dinero(o.precioContado),
+                  fuerte: true,
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
 }
 
-/// Renglón del desglose dentro del recuadro verde de contado.
+/// Renglón del desglose de precios.
 class _Renglon extends StatelessWidget {
   const _Renglon({required this.clave, required this.etiqueta, required this.valor, this.fuerte = false});
 
@@ -1036,8 +1070,8 @@ class _Renglon extends StatelessWidget {
   Widget build(BuildContext context) {
     final estilo = TextStyle(
       fontSize: 13,
-      fontWeight: fuerte ? FontWeight.w600 : FontWeight.w400,
-      color: const Color(0xFF065F46),
+      fontWeight: fuerte ? FontWeight.w700 : FontWeight.w400,
+      color: fuerte ? MoblarColors.primaryDark : MoblarColors.textSecondary,
     );
     return Padding(
       key: clave,
@@ -1056,16 +1090,21 @@ class _Renglon extends StatelessWidget {
 /// de MSI con su total (a meses, siempre el precio de lista; 2026-11-12). Se puede
 /// elegir una; la elección pasa a "Inicia tu proyecto".
 class _OtrasOpciones extends StatelessWidget {
-  const _OtrasOpciones({required this.oferta, required this.plazo, required this.onElegir});
+  const _OtrasOpciones({required this.oferta, required this.plazo, this.onElegir});
 
   final OfertaVisita oferta;
   final int plazo;
-  final ValueChanged<int> onElegir;
+
+  /// null = solo informa (compra real, 2026-12-11): la forma de pago se elige
+  /// una sola vez, en la pantalla de compra.
+  final ValueChanged<int>? onElegir;
 
   @override
   Widget build(BuildContext context) {
     final o = oferta;
     final tarjeta = plazosDe(o);
+    final elegir = onElegir;
+    final informa = elegir == null;
     final elegida = tarjeta.where((x) => x.meses == plazo).firstOrNull;
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -1074,12 +1113,14 @@ class _OtrasOpciones extends StatelessWidget {
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: 4),
         leading: const Icon(Icons.payments_outlined, color: MoblarColors.primary),
-        title: const Text(
-          'Otras opciones de pago',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        title: Text(
+          informa ? 'Formas de pago' : 'Otras opciones de pago',
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          'Elegiste: ${elegida == null ? 'de contado' : nombrePlazo(elegida.meses).toLowerCase()}',
+          informa
+              ? 'Contado, tarjeta o meses sin intereses. Eliges al adquirir.'
+              : 'Elegiste: ${elegida == null ? 'de contado' : nombrePlazo(elegida.meses).toLowerCase()}',
           key: const Key('formaElegidaOferta'),
           style: const TextStyle(fontSize: 12, color: MoblarColors.textMuted),
         ),
@@ -1091,7 +1132,7 @@ class _OtrasOpciones extends StatelessWidget {
             detalle: 'Efectivo o transferencia · el más bajo',
             monto: dinero(o.precioContado),
             verde: true,
-            onTap: () => onElegir(plazoContado),
+            onTap: informa ? null : () => elegir(plazoContado),
           ),
           for (final x in tarjeta)
             _FilaForma(
@@ -1100,7 +1141,7 @@ class _OtrasOpciones extends StatelessWidget {
               titulo: nombrePlazo(x.meses),
               detalle: x.unPago ? 'Con tarjeta' : 'Total ${dinero(x.total)}',
               monto: x.unPago ? dinero(x.total) : '${x.meses} × ${dinero(x.mensualidad)}',
-              onTap: () => onElegir(x.meses),
+              onTap: informa ? null : () => elegir(x.meses),
             ),
           const Padding(
             padding: EdgeInsets.only(top: 4),
@@ -1131,12 +1172,13 @@ class _FilaForma extends StatelessWidget {
   final String titulo;
   final String detalle;
   final String monto;
-  final VoidCallback onTap;
+  /// null = renglón informativo, sin botón de elección.
+  final VoidCallback? onTap;
   final bool verde;
 
   @override
   Widget build(BuildContext context) {
-    final color = verde ? const Color(0xFF065F46) : MoblarColors.textPrimary;
+    final color = verde ? MoblarColors.ahorro : MoblarColors.textPrimary;
     return InkWell(
       key: clave,
       onTap: onTap,
@@ -1145,12 +1187,14 @@ class _FilaForma extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Icon(
-              elegida ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              size: 20,
-              color: elegida ? MoblarColors.primary : MoblarColors.textMuted,
-            ),
-            const SizedBox(width: 10),
+            if (onTap != null) ...[
+              Icon(
+                elegida ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                size: 20,
+                color: elegida ? MoblarColors.primary : MoblarColors.textMuted,
+              ),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -211,7 +211,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Cotizaciones'));
+    await tester.tap(find.text('Propuestas'));
     await tester.pumpAndSettle();
     expect(find.text('Cotización 000135'), findsOneWidget);
 
@@ -261,7 +261,7 @@ void main() {
   testWidgets('cotización comercial: precio, vigencia, arquitecto e incluye', (tester) async {
     store.token = 'tok-1';
     await abrirApp(tester);
-    await tester.tap(find.text('Cotizaciones'));
+    await tester.tap(find.text('Propuestas'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('precioCotizacion-q1')), findsOneWidget);
     expect(find.byKey(const Key('etiquetaComercial')), findsWidgets);
@@ -288,7 +288,7 @@ void main() {
   testWidgets('desde una cotización se abre el diseño y lo que incluye', (tester) async {
     store.token = 'tok-1';
     await abrirApp(tester);
-    await tester.tap(find.text('Cotizaciones'));
+    await tester.tap(find.text('Propuestas'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('verDetalle-q1')));
     await tester.pumpAndSettle();
@@ -321,7 +321,7 @@ void main() {
     expect(find.byType(CitaDetallePage), findsNothing);
     expect(find.text('Mi compra'), findsNothing);
     expect(find.text('Citas'), findsOneWidget);
-    expect(find.text('Cotizaciones'), findsOneWidget);
+    expect(find.text('Propuestas'), findsOneWidget);
     expect(find.text('TU PRÓXIMA CITA'), findsOneWidget);
     // Con citas no hay tarjeta de ayuda repetida: cada cita trae su contacto.
     expect(find.byKey(const Key('preguntarCita-c-futura')), findsOneWidget);
@@ -396,14 +396,16 @@ void main() {
     );
     store.token = 'tok-1';
     await abrirApp(tester);
-    await tester.tap(find.text('Cotizaciones'));
+    await tester.tap(find.text('Propuestas'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('ofertaVisita-c-pasada')), findsOneWidget);
     // Su cotización formal (q1, misma cita) va dentro de la oferta: no se repite aparte.
     expect(find.byKey(const Key('cotizacion-p-fabricacion')), findsNothing);
     expect(find.text('Clóset'), findsOneWidget);
-    expect(find.text(r'$13,482.58'), findsOneWidget);
+    // Propuesta A: el precio de contado en grande; la lista va en el desglose.
+    expect(find.byKey(const Key('precioContadoOferta')), findsOneWidget);
+    expect(find.text(r'$13,482.58'), findsNothing);
     final lista = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.byKey(const Key('verCompra-p-fabricacion')), 200, scrollable: lista);
     // scrollUntilVisible se detiene en cuanto el botón se construye (puede
