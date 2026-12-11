@@ -201,7 +201,12 @@ class VisitaTerminadaPage extends StatelessWidget {
         ],
         Text(
           nombre == null ? 'Tu arquitecto terminó tu visita' : '$nombre terminó tu visita',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.25),
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            height: 1.2,
+            color: MoblarColors.primaryDark,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -251,7 +256,12 @@ class VisitaTerminadaPage extends StatelessWidget {
           ],
           Text(
             nombre == null ? 'Tu arquitecto terminó tu visita' : '$nombre terminó tu visita',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.25),
+            style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            height: 1.2,
+            color: MoblarColors.primaryDark,
+          ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -296,9 +306,9 @@ class VisitaTerminadaPage extends StatelessWidget {
                       Text(
                         dinero(o.precioContado),
                         style: const TextStyle(
-                          fontSize: 28,
+                          fontSize: 34,
                           height: 1.1,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: MoblarColors.primaryDark,
                         ),
                       ),
@@ -377,9 +387,9 @@ class _Eleccion extends StatelessWidget {
       key: clave,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: destacada ? MoblarColors.primary : MoblarColors.border,
+          color: destacada ? MoblarColors.primaryDark : const Color(0xFFEDF1F3),
           width: destacada ? 2 : 1,
         ),
       ),
@@ -391,8 +401,8 @@ class _Eleccion extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: MoblarColors.primarySoft,
-                child: Icon(icono, color: MoblarColors.primary),
+                backgroundColor: destacada ? MoblarColors.primaryDark : MoblarColors.primarySoft,
+                child: Icon(icono, color: destacada ? Colors.white : MoblarColors.primary),
               ),
               const SizedBox(width: 14),
               Expanded(

@@ -104,9 +104,9 @@ class _Encabezado extends StatelessWidget {
             Text(
               fecha == null ? 'Fecha por confirmar' : capitalizar(fechaLarga(fecha)),
               style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: MoblarColors.textPrimary,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: MoblarColors.primaryDark,
               ),
             ),
             if (hora.isNotEmpty) Dato(icono: Icons.schedule, texto: hora),

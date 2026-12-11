@@ -57,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
     final listo = codigoCompleto(_codigo.text);
 
     return Scaffold(
-      backgroundColor: MoblarColors.surface,
+      backgroundColor: MoblarColors.fondo,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -67,24 +67,31 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.event_available_outlined, size: 64, color: MoblarColors.primary),
-                  const SizedBox(height: 32),
+                  // Propuesta A "Calma": encabezado a la izquierda, sin ícono.
                   const Text(
-                    'Tu visita',
-                    textAlign: TextAlign.center,
+                    'TU VISITA',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: MoblarColors.textPrimary,
+                      letterSpacing: 1.2,
+                      color: MoblarColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Bienvenido',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      color: MoblarColors.primaryDark,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   const Text(
                     'Ingresa el código que te dimos al agendar, antes de que llegue tu arquitecto. '
                     'Con él vives tu visita: sabrás cuándo va en camino, recibirás tu propuesta '
                     'y, si la contratas, seguirás tu mueble.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: MoblarColors.textSecondary),
+                    style: TextStyle(color: MoblarColors.textSecondary, height: 1.4),
                   ),
                   const SizedBox(height: 28),
                   TextField(
@@ -105,9 +112,17 @@ class _LoginPageState extends State<LoginPage> {
                       fontWeight: FontWeight.w600,
                       letterSpacing: 4,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'XXXX-XXXX',
-                      hintStyle: TextStyle(color: MoblarColors.textMuted, letterSpacing: 4),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Color(0xFFDCE3E6)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: MoblarColors.primaryDark, width: 2),
+                      ),
+                      hintStyle: const TextStyle(color: MoblarColors.textMuted, letterSpacing: 4),
                     ),
                   ),
                   if (mensaje != null) ...[
