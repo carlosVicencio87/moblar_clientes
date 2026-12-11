@@ -36,7 +36,7 @@ class CotizacionesTab extends StatelessWidget {
             texto: 'Después de la visita, tu arquitecto preparará tu cotización y aparecerá aquí.',
           )
         else ...[
-          const TituloSeccion('Tus cotizaciones'),
+          const TituloSeccion('Tus propuestas'),
           // La propuesta que dejó el arquitecto al terminar la visita: es la
           // cotización comercial más reciente, va primero.
           for (final (i, o) in datos.ofertasVisita.indexed)

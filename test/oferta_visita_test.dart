@@ -165,26 +165,36 @@ void main() {
     });
   });
 
-  testWidgets('muestra lista, 18 MSI, descuento y contado en ese orden', (tester) async {
+  testWidgets('contado en grande, lo que ahorra y los meses; lista y descuento en el desglose', (tester) async {
     await abrir(tester, oferta);
     expect(find.byKey(const Key('avisoDemo')), findsOneWidget);
-    expect(find.text('COTIZACIÓN COMERCIAL'), findsOneWidget);
+    expect(find.text('TU PROPUESTA'), findsOneWidget);
     expect(find.text('Clóset'), findsOneWidget);
     expect(find.textContaining('Propuesta de tu visita del'), findsOneWidget);
     expect(find.byKey(const Key('fotoPendienteOferta')), findsOneWidget);
-    expect(find.text(r'$13,482.58'), findsOneWidget);
+    // Propuesta A (2026-12-11): una sola cifra a la vista.
+    expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$10,000.00');
+    expect(find.text(r'Ahorras $3,482.58'), findsOneWidget);
     expect(find.text(r'o 18 meses sin intereses de $749.04'), findsOneWidget);
+    expect(find.byKey(const Key('desgloseOferta')), findsNothing);
+    expect(find.text(r'$13,482.58'), findsNothing);
+
+    // El desglose, a un toque: lista, descuento y contado.
+    await tocar(tester, const Key('verDesgloseOferta'));
+    expect(find.text(r'$13,482.58'), findsOneWidget);
     expect(find.text(r'−$3,482.58 (25.8%)'), findsOneWidget);
-    expect(find.text(r'$10,000.00'), findsOneWidget);
     expect(find.text('Tu arquitecto: Ana López'), findsOneWidget);
     expect(find.text('Instalación'), findsOneWidget);
     expect(find.text('Preguntar por esta cotización'), findsOneWidget);
     expect(find.text('Vencida'), findsNothing);
 
-    final lista = tester.getTopLeft(find.byKey(const Key('precioListaOferta'))).dy;
-    final msi = tester.getTopLeft(find.byKey(const Key('mensualidadOferta'))).dy;
     final contado = tester.getTopLeft(find.byKey(const Key('precioContadoOferta'))).dy;
-    expect(lista < msi && msi < contado, isTrue);
+    final msi = tester.getTopLeft(find.byKey(const Key('mensualidadOferta'))).dy;
+    final lista = tester.getTopLeft(find.byKey(const Key('precioListaOferta'))).dy;
+    expect(contado < msi && msi < lista, isTrue);
+
+    await tocar(tester, const Key('verDesgloseOferta'));
+    expect(find.byKey(const Key('desgloseOferta')), findsNothing);
   });
 
   testWidgets('vencida: etiqueta y pedir actualización', (tester) async {
@@ -370,6 +380,9 @@ void main() {
       // Apagada por omisión (2026-12-11): precios sin IVA y sin desglose.
       expect(tester.widget<CasillaFactura>(find.byKey(const Key('facturaOferta'))).value, isFalse);
       expect(find.text('Necesito factura (+IVA 16%)'), findsOneWidget);
+      // Sin IVA el desglose empieza cerrado.
+      expect(find.byKey(const Key('desgloseOferta')), findsNothing);
+      await tocar(tester, const Key('verDesgloseOferta'));
       expect(find.text('Precio de lista'), findsOneWidget);
       expect(find.text(r'$13,483.15'), findsOneWidget);
       expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$10,000.00');
@@ -384,11 +397,12 @@ void main() {
       expect(find.descendant(of: subtotal, matching: find.text(r'$10,000.00')), findsOneWidget);
       expect(find.descendant(of: iva, matching: find.text('IVA (16%)')), findsOneWidget);
       expect(find.descendant(of: iva, matching: find.text(r'$1,600.00')), findsOneWidget);
-      expect(find.text(r'$11,600.00'), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$11,600.00');
       expect(tester.widget<CasillaFactura>(find.byKey(const Key('facturaOferta'))).value, isTrue);
+      // El IVA va en su renglón, debajo del precio del mueble y antes del total.
       final y = tester.getTopLeft(iva).dy;
       expect(tester.getTopLeft(subtotal).dy < y, isTrue);
-      expect(y < tester.getTopLeft(find.byKey(const Key('precioContadoOferta'))).dy, isTrue);
+      expect(y < tester.getTopLeft(find.byKey(const Key('totalContadoOferta'))).dy, isTrue);
     });
 
     testWidgets('"Necesito factura" apagada: anticipo sin IVA; marcada: con IVA', (tester) async {
@@ -453,9 +467,10 @@ void main() {
     testWidgets('sin factura por omisión: precios sin IVA y sin "descuento por no facturar"', (tester) async {
       await abrir(tester, ofertaIva);
       expect(tester.widget<CasillaFactura>(find.byKey(const Key('facturaOferta'))).value, isFalse);
+      expect(find.text(r'o 18 meses sin intereses de $749.07'), findsOneWidget);
+      await tocar(tester, const Key('verDesgloseOferta'));
       expect(find.text('Precio de lista'), findsOneWidget);
       expect(find.text(r'$13,483.15'), findsOneWidget);
-      expect(find.text(r'o 18 meses sin intereses de $749.07'), findsOneWidget);
       expect(find.byKey(const Key('subtotalOferta')), findsNothing);
       expect(find.byKey(const Key('ivaOferta')), findsNothing);
       expect(find.byKey(const Key('precioConFacturaOferta')), findsNothing);

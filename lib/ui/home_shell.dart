@@ -178,7 +178,7 @@ class _HomeShellState extends State<HomeShell> {
                     Seccion.cotizaciones => const NavigationDestination(
                         icon: Icon(Icons.request_quote_outlined),
                         selectedIcon: Icon(Icons.request_quote),
-                        label: 'Cotizaciones',
+                        label: 'Propuestas',
                       ),
                     Seccion.compra => const NavigationDestination(
                         icon: Icon(Icons.chair_outlined),
