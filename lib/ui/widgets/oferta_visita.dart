@@ -728,7 +728,7 @@ class _FirmarCotizacionPageState extends State<FirmarCotizacionPage> {
         children: [
           Text(
             c.codigo == null ? 'Tu cotización formal' : 'Tu cotización formal · folio ${c.codigo}',
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: MoblarColors.primaryDark),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -767,7 +767,7 @@ class _FirmarCotizacionPageState extends State<FirmarCotizacionPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text('Tu firma', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text('Tu firma', style: TextStyle(fontWeight: FontWeight.w700, color: MoblarColors.primaryDark)),
           const SizedBox(height: 6),
           LienzoFirma(controller: _firma),
           const SizedBox(height: 8),
@@ -821,7 +821,7 @@ class _SelectorOpciones extends StatelessWidget {
                 showCheckmark: false,
                 onSelected: (_) => onElegir(i),
                 avatar: adquiridas.contains(opciones[i].opcion)
-                    ? const Icon(Icons.check_circle, size: 18, color: Color(0xFF065F46))
+                    ? const Icon(Icons.check_circle, size: 18, color: MoblarColors.ahorro)
                     : null,
                 label: Text('Opción ${opciones[i].opcion} · ${dinero(opciones[i].precioContado)}'),
               ),
@@ -1119,7 +1119,7 @@ class _OtrasOpciones extends StatelessWidget {
         ),
         subtitle: Text(
           informa
-              ? 'Contado, tarjeta o meses sin intereses. Eliges al adquirir.'
+              ? 'Efectivo con tu arquitecto, transferencia, tarjeta o meses sin intereses. Eliges al adquirir.'
               : 'Elegiste: ${elegida == null ? 'de contado' : nombrePlazo(elegida.meses).toLowerCase()}',
           key: const Key('formaElegidaOferta'),
           style: const TextStyle(fontSize: 12, color: MoblarColors.textMuted),

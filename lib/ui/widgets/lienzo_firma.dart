@@ -102,8 +102,8 @@ class LienzoFirma extends StatelessWidget {
             height: alto,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: MoblarColors.border, width: 1.5),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: MoblarColors.primaryTint, width: 1.5),
             ),
             clipBehavior: Clip.antiAlias,
             child: LayoutBuilder(

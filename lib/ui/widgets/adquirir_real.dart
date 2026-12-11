@@ -462,11 +462,12 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Eleccion(clave: 'modo-liquidar', texto: 'Todo el mueble', elegida: _modalidad == 'liquidar', onTap: () => _cambiar(() => _modalidad = 'liquidar')),
-            _Eleccion(clave: 'modo-fabricacion', texto: '50 % · inicia fabricación', elegida: _modalidad == 'fabricacion', onTap: () => _cambiar(() => _modalidad = 'fabricacion')),
+            _Eleccion(clave: 'modo-liquidar', texto: 'Todo el mueble', detalle: 'Liquidas hoy y listo', elegida: _modalidad == 'liquidar', onTap: () => _cambiar(() => _modalidad = 'liquidar')),
+            _Eleccion(clave: 'modo-fabricacion', texto: '50 % · inicia fabricación', detalle: 'El resto antes de la instalación', elegida: _modalidad == 'fabricacion', onTap: () => _cambiar(() => _modalidad = 'fabricacion')),
             _Eleccion(
               clave: 'modo-apartado',
               texto: 'Apartar',
+              detalle: 'Desde el 10 % del precio',
               elegida: _modalidad == 'apartado',
               // Apartar no va a meses: pasa a tarjeta en una exhibición.
               onTap: () => _cambiar(() {
@@ -495,12 +496,12 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Eleccion(clave: 'metodo-transferencia', texto: 'Transferencia', elegida: _metodo == 'transferencia', onTap: () => _cambiar(() => _metodo = 'transferencia')),
+            _Eleccion(clave: 'metodo-transferencia', texto: 'Transferencia', detalle: 'Precio de contado', elegida: _metodo == 'transferencia', onTap: () => _cambiar(() => _metodo = 'transferencia')),
             if (widget.oferta.efectivo)
-              _Eleccion(clave: 'metodo-efectivo', texto: 'Efectivo', elegida: _metodo == 'efectivo', onTap: () => _cambiar(() => _metodo = 'efectivo')),
-            _Eleccion(clave: 'metodo-tarjeta', texto: 'Tarjeta · una exhibición', elegida: _metodo == 'tarjeta', onTap: () => _cambiar(() => _metodo = 'tarjeta')),
+              _Eleccion(clave: 'metodo-efectivo', texto: 'Efectivo', detalle: 'Precio de contado · lo recibe tu arquitecto', elegida: _metodo == 'efectivo', onTap: () => _cambiar(() => _metodo = 'efectivo')),
+            _Eleccion(clave: 'metodo-tarjeta', texto: 'Tarjeta · una exhibición', detalle: 'Un solo pago con tarjeta', elegida: _metodo == 'tarjeta', onTap: () => _cambiar(() => _metodo = 'tarjeta')),
             if (_modalidad != 'apartado')
-              _Eleccion(clave: 'metodo-meses', texto: 'Tarjeta a meses sin intereses', elegida: _metodo == 'meses', onTap: () => _cambiar(() => _metodo = 'meses')),
+              _Eleccion(clave: 'metodo-meses', texto: 'Tarjeta a meses sin intereses', detalle: 'Pagos fijos cada mes', elegida: _metodo == 'meses', onTap: () => _cambiar(() => _metodo = 'meses')),
           ],
         ),
         if (!widget.oferta.efectivo)
@@ -519,7 +520,7 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
             runSpacing: 8,
             children: [
               for (final m in _plazosMsi)
-                _Eleccion(clave: 'plazo-$m', texto: '$m meses', elegida: _plazo == m, onTap: () => _cambiar(() => _plazo = m)),
+                _Eleccion(compacta: true, clave: 'plazo-$m', texto: '$m meses', elegida: _plazo == m, onTap: () => _cambiar(() => _plazo = m)),
             ],
           ),
         ],
@@ -561,7 +562,7 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
                           'Aprovecha tu ${_pct(c.descuentoPct)} % de descuento pagando en efectivo o transferencia.',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: MoblarColors.ahorro),
                         ),
                       ),
                     ],
@@ -695,27 +696,95 @@ class _Titulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(texto, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        padding: const EdgeInsets.only(top: 16, bottom: 8),
+        child: Text(
+          texto,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: MoblarColors.primaryDark),
+        ),
       );
 }
 
+/// Propuesta A "Calma": cada elección es un renglón completo con su radio y,
+/// si aplica, una línea de detalle. Los plazos de meses siguen como chips.
 class _Eleccion extends StatelessWidget {
-  const _Eleccion({required this.clave, required this.texto, required this.elegida, required this.onTap});
+  const _Eleccion({
+    required this.clave,
+    required this.texto,
+    required this.elegida,
+    required this.onTap,
+    this.detalle,
+    this.compacta = false,
+  });
 
   final String clave;
   final String texto;
   final bool elegida;
   final VoidCallback onTap;
+  final String? detalle;
+  final bool compacta;
 
   @override
-  Widget build(BuildContext context) => ChoiceChip(
+  Widget build(BuildContext context) {
+    if (compacta) {
+      return ChoiceChip(
         key: Key(clave),
         label: Text(texto),
         selected: elegida,
         showCheckmark: false,
         onSelected: (_) => onTap(),
       );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        key: Key(clave),
+        color: elegida ? MoblarColors.primarySoft : MoblarColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: elegida ? MoblarColors.primaryDark : const Color(0xFFDCE3E6),
+            width: elegida ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(
+                  elegida ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  size: 20,
+                  color: elegida ? MoblarColors.primaryDark : MoblarColors.textMuted,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        texto,
+                        style: TextStyle(
+                          fontWeight: elegida ? FontWeight.w700 : FontWeight.w500,
+                          color: MoblarColors.textPrimary,
+                        ),
+                      ),
+                      if (detalle != null)
+                        Text(
+                          detalle!,
+                          style: const TextStyle(fontSize: 12, color: MoblarColors.textSecondary),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Visita ya pagada en efectivo que se descuenta (2026-11-14).
@@ -726,7 +795,7 @@ class _RenglonVisita extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const verde = Color(0xFF065F46);
+    const verde = MoblarColors.ahorro;
     return Padding(
       key: const Key('visitaDescontada'),
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -835,7 +904,7 @@ class ParaIniciar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const verde = Color(0xFF065F46);
+    const verde = MoblarColors.ahorro;
     Widget renglon(bool hecho, String texto) => Row(
           children: [
             Icon(hecho ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: hecho ? verde : MoblarColors.textMuted),
@@ -848,7 +917,7 @@ class ParaIniciar extends StatelessWidget {
       key: const Key('paraIniciar'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: listo ? const Color(0xFFD1FAE5) : MoblarColors.surfaceSubtle,
+        color: listo ? MoblarColors.ahorroSoft : MoblarColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -963,12 +1032,12 @@ class _TarjetaMsiState extends State<TarjetaMsi> {
   Widget build(BuildContext context) {
     final m = widget.msi;
     final lista = m.puedePagar;
-    final color = lista ? const Color(0xFF065F46) : const Color(0xFF92400E);
+    final color = lista ? MoblarColors.ahorro : const Color(0xFF92400E);
     return Container(
       key: Key('tarjetaMsi-${widget.compraId}'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: lista ? const Color(0xFFD1FAE5) : const Color(0xFFFFFBEB),
+        color: lista ? MoblarColors.ahorroSoft : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
