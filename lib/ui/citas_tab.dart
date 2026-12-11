@@ -46,18 +46,28 @@ class CitasTab extends StatelessWidget {
     return ListaRefrescable(
       onRefrescar: AppScope.read(context).refrescar,
       children: [
-        if (datos.nombre != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-            child: Text(
-              'Hola, ${datos.nombre!.split(' ').first}',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: MoblarColors.textPrimary,
+        // Propuesta A "Calma": saludo chico y título grande.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (datos.nombre != null)
+                Text(
+                  'Hola, ${datos.nombre!.split(' ').first}',
+                  style: const TextStyle(fontSize: 14, color: MoblarColors.textSecondary),
+                ),
+              const Text(
+                'Tus citas',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: MoblarColors.primaryDark,
+                ),
               ),
-            ),
+            ],
           ),
+        ),
         // Agendar otra visita: directo a WhatsApp de citas con el motivo
         // ya escrito (pedido de Carlos, 2026-10-01).
         Padding(
@@ -126,7 +136,7 @@ void abrirCita(BuildContext context, Cita cita) {
 
 /// Colores de la pastilla de estado de una cita.
 (Color, Color) coloresEstadoCita(String clave) => switch (clave) {
-      'confirmada' => (const Color(0xFF065F46), const Color(0xFFD1FAE5)),
+      'confirmada' => (MoblarColors.ahorro, MoblarColors.ahorroSoft),
       'en_camino' || 'en_visita' => (const Color(0xFF92400E), MoblarColors.amberSoft),
       'cancelada' => (const Color(0xFF991B1B), const Color(0xFFFEE2E2)),
       'realizada' => (MoblarColors.textSecondary, MoblarColors.sageSoft),
@@ -154,9 +164,7 @@ class _CitaDestacada extends StatelessWidget {
 
     return Card(
       key: const Key('citaDestacada'),
-      color: MoblarColors.primaryDark,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () => abrirCita(context, cita),
         child: Padding(
@@ -172,7 +180,7 @@ class _CitaDestacada extends StatelessWidget {
               Text(
                 fecha == null ? 'Por confirmar' : cuandoEs(fecha, ahora),
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: MoblarColors.primaryDark,
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                 ),
@@ -183,7 +191,7 @@ class _CitaDestacada extends StatelessWidget {
                   if (fecha != null) capitalizar(fechaLarga(fecha)),
                   if (hora.isNotEmpty) hora,
                 ].join(' · '),
-                style: const TextStyle(color: MoblarColors.primaryTint, fontSize: 15),
+                style: const TextStyle(color: MoblarColors.textSecondary, fontSize: 15),
               ),
               const SizedBox(height: 16),
               Row(
@@ -196,12 +204,12 @@ class _CitaDestacada extends StatelessWidget {
                       children: [
                         const Text(
                           'Tu arquitecto',
-                          style: TextStyle(color: MoblarColors.primaryTint, fontSize: 12),
+                          style: TextStyle(color: MoblarColors.textMuted, fontSize: 12),
                         ),
                         Text(
                           cita.arquitecto ?? 'Por asignar',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: MoblarColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -209,16 +217,23 @@ class _CitaDestacada extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right, color: Colors.white),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const Key('verMiCita'),
+                  onPressed: () => abrirCita(context, cita),
+                  child: const Text('Ver mi cita'),
+                ),
+              ),
+              const SizedBox(height: 4),
               BotonPreguntar(
                 key: Key('preguntarCita-${cita.id}'),
                 texto: 'Preguntar por esta cita',
                 contacto: contacto,
                 mensaje: mensajeCita(cita, nombre),
-                color: Colors.white,
               ),
             ],
           ),

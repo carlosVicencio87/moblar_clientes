@@ -44,6 +44,8 @@ void main() {
   testWidgets('el campo da formato al código y habilita Entrar al completarlo', (tester) async {
     await abrirApp(tester);
     expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text('Bienvenido'), findsOneWidget);
+    expect(find.text('TU VISITA'), findsOneWidget);
     expect(botonEntrar(tester).onPressed, isNull);
 
     await tester.enterText(find.byKey(const Key('campoCodigo')), 'k7qm4x');
@@ -161,6 +163,17 @@ void main() {
     expect(store.token, isNull);
   });
 
+  testWidgets('Calma: "Ver mi cita" abre el detalle de la próxima cita', (tester) async {
+    store.token = 'tok-1';
+    await abrirApp(tester);
+    await tester.tap(find.text('Citas'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('verMiCita')));
+    await tester.tap(find.byKey(const Key('verMiCita')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CitaDetallePage), findsOneWidget);
+  });
+
   testWidgets('la barra inferior cambia de sección', (tester) async {
     store.token = 'tok-1';
     await abrirApp(tester);
@@ -169,8 +182,10 @@ void main() {
     expect(find.text('Hola, Carlos'), findsOneWidget);
     expect(find.byKey(const Key('agendarNuevaCita')), findsOneWidget);
     expect(find.text('TU PRÓXIMA CITA'), findsOneWidget);
+    expect(find.text('Tus citas'), findsOneWidget);
 
     expect(find.byKey(const Key('citaDestacada')), findsOneWidget);
+    expect(find.byKey(const Key('verMiCita')), findsOneWidget);
     expect(find.text('AL'), findsOneWidget); // iniciales de Ana López, sin foto
     // Marca neutral (Carlos, 2026-10-26): ni logo ni nombre de MOBLAR en la app.
     expect(find.text('MOBLAR'), findsNothing);
