@@ -697,13 +697,13 @@ class _Resumen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const verde = Color(0xFF065F46);
+    const verde = MoblarColors.ahorro;
     final color = destacado ? verde : MoblarColors.textPrimary;
     return Container(
       key: clave,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: destacado ? const Color(0xFFD1FAE5) : MoblarColors.surfaceSubtle,
+        color: destacado ? MoblarColors.ahorroSoft : MoblarColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
         border: destacado ? null : Border.all(color: MoblarColors.border),
       ),
