@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moblar_clientes/data/models.dart';
 import 'package:moblar_clientes/ui/widgets/adquirir_oferta.dart';
+import 'package:moblar_clientes/ui/widgets/casilla_factura.dart';
 import 'package:moblar_clientes/ui/widgets/contacto.dart';
 import 'package:moblar_clientes/ui/widgets/lienzo_firma.dart';
 import 'package:moblar_clientes/ui/widgets/oferta_visita.dart';
@@ -364,8 +365,18 @@ void main() {
       expect(identical(ofertaIva.variante(factura: true), ofertaIva), isTrue);
     });
 
-    testWidgets('la tarjeta desglosa el IVA en su propio renglón', (tester) async {
+    testWidgets('por omisión sin IVA; al marcar la factura desglosa el IVA en su renglón', (tester) async {
       await abrir(tester, ofertaIva);
+      // Apagada por omisión (2026-12-11): precios sin IVA y sin desglose.
+      expect(tester.widget<CasillaFactura>(find.byKey(const Key('facturaOferta'))).value, isFalse);
+      expect(find.text('Necesito factura (+IVA 16%)'), findsOneWidget);
+      expect(find.text('Precio de lista'), findsOneWidget);
+      expect(find.text(r'$13,483.15'), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$10,000.00');
+      expect(find.byKey(const Key('ivaOferta')), findsNothing);
+      expect(find.textContaining('Descuento por no facturar'), findsNothing);
+
+      await tocar(tester, const Key('facturaOferta'));
       expect(find.text('Precio de lista (IVA incluido)'), findsOneWidget);
       expect(find.text(r'$15,640.45'), findsOneWidget);
       final subtotal = find.byKey(const Key('subtotalOferta'));
@@ -374,20 +385,17 @@ void main() {
       expect(find.descendant(of: iva, matching: find.text('IVA (16%)')), findsOneWidget);
       expect(find.descendant(of: iva, matching: find.text(r'$1,600.00')), findsOneWidget);
       expect(find.text(r'$11,600.00'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(find.byKey(const Key('facturaOferta'))).value, isTrue);
-      expect(find.text('Precios con IVA (16%).'), findsOneWidget);
+      expect(tester.widget<CasillaFactura>(find.byKey(const Key('facturaOferta'))).value, isTrue);
       final y = tester.getTopLeft(iva).dy;
       expect(tester.getTopLeft(subtotal).dy < y, isTrue);
       expect(y < tester.getTopLeft(find.byKey(const Key('precioContadoOferta'))).dy, isTrue);
     });
 
-    testWidgets('"Requiero factura" marcada: anticipo con IVA; desmarcada: sin IVA', (tester) async {
+    testWidgets('"Necesito factura" apagada: anticipo sin IVA; marcada: con IVA', (tester) async {
       await abrir(tester, ofertaIva);
       await tocar(tester, const Key('adquirirOferta-cita-1'));
       final casilla = find.byKey(const Key('requiereFactura'));
-      expect(tester.widget<SwitchListTile>(casilla).value, isTrue);
-      expect(find.text(r'Precio de tu mueble $10,000.00 + IVA (16%) $1,600.00.'), findsOneWidget);
-      // Con factura: 11,600 → anticipo 4,640, saldo 6,960; tarjeta 12,018.24.
+      expect(tester.widget<CasillaFactura>(casilla).value, isFalse);
       Future<void> verTarjeta(String precio) async {
         // La lista es perezosa: bajar hasta el resumen con tarjeta y volver arriba.
         final tarjeta = find.byKey(const Key('resumenTarjeta'));
@@ -397,24 +405,23 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      expect(find.text(r'$4,640.00'), findsOneWidget);
-      expect(find.text(r'$6,960.00'), findsOneWidget);
-      await verTarjeta(r'$12,018.24');
-
-      await tocar(tester, const Key('requiereFactura'));
-      expect(tester.widget<SwitchListTile>(casilla).value, isFalse);
-      expect(find.text(r'Descuento por no facturar: −$1,600.00.'), findsOneWidget);
       // Sin factura: 10,000 → anticipo 4,000, saldo 6,000; tarjeta 10,360.56.
       expect(find.text(r'$4,000.00'), findsOneWidget);
       expect(find.text(r'$6,000.00'), findsOneWidget);
-      expect(find.text(r'$4,640.00'), findsNothing);
       await verTarjeta(r'$10,360.56');
+
+      await tocar(tester, const Key('requiereFactura'));
+      expect(tester.widget<CasillaFactura>(casilla).value, isTrue);
+      // Con factura: 11,600 → anticipo 4,640, saldo 6,960; tarjeta 12,018.24.
+      expect(find.text(r'$4,640.00'), findsOneWidget);
+      expect(find.text(r'$6,960.00'), findsOneWidget);
+      expect(find.text(r'$4,000.00'), findsNothing);
+      await verTarjeta(r'$12,018.24');
     });
 
-    testWidgets('sin factura y en efectivo: la compra queda sin IVA', (tester) async {
+    testWidgets('sin factura (por omisión) y en efectivo: la compra queda sin IVA', (tester) async {
       await abrir(tester, ofertaIva);
       await tocar(tester, const Key('adquirirOferta-cita-1'));
-      await tocar(tester, const Key('requiereFactura'));
       await tocar(tester, const Key('anticipoEfectivo'));
       expect(find.text(r'Entrega $4,000.00 a Ana López'), findsOneWidget);
       await tocar(tester, const Key('turnoArquitecto'));
@@ -430,7 +437,9 @@ void main() {
 
     testWidgets('con factura a 18 MSI: paga el total con IVA', (tester) async {
       await abrir(tester, ofertaIva);
+      await tocar(tester, const Key('facturaOferta'));
       await tocar(tester, const Key('adquirirOferta-cita-1'));
+      expect(tester.widget<CasillaFactura>(find.byKey(const Key('requiereFactura'))).value, isTrue);
       await tocar(tester, const Key('anticipoTarjeta'));
       await tocar(tester, const Key('opcionAnticipo-18'));
       await tocar(tester, const Key('pagarConClip'));
@@ -441,52 +450,47 @@ void main() {
   });
 
   group('C5: factura al momento y forma de pago elegida', () {
-    testWidgets('sin factura: descuento por no facturar y los precios sin IVA', (tester) async {
+    testWidgets('sin factura por omisión: precios sin IVA y sin "descuento por no facturar"', (tester) async {
       await abrir(tester, ofertaIva);
-      expect(find.byKey(const Key('precioConFacturaOferta')), findsNothing);
-      await tocar(tester, const Key('facturaOferta'));
-
-      expect(tester.widget<SwitchListTile>(find.byKey(const Key('facturaOferta'))).value, isFalse);
-      expect(find.text(r'Sin factura: descuento de $1,600.00.'), findsOneWidget);
+      expect(tester.widget<CasillaFactura>(find.byKey(const Key('facturaOferta'))).value, isFalse);
       expect(find.text('Precio de lista'), findsOneWidget);
       expect(find.text(r'$13,483.15'), findsOneWidget);
       expect(find.text(r'o 18 meses sin intereses de $749.07'), findsOneWidget);
       expect(find.byKey(const Key('subtotalOferta')), findsNothing);
       expect(find.byKey(const Key('ivaOferta')), findsNothing);
-      final conFactura = find.byKey(const Key('precioConFacturaOferta'));
-      final descuento = find.byKey(const Key('descuentoFacturaOferta'));
-      expect(find.descendant(of: conFactura, matching: find.text(r'$11,600.00')), findsOneWidget);
-      expect(find.descendant(of: descuento, matching: find.text('Descuento por no facturar')), findsOneWidget);
-      expect(find.descendant(of: descuento, matching: find.text(r'−$1,600.00')), findsOneWidget);
+      expect(find.byKey(const Key('precioConFacturaOferta')), findsNothing);
+      expect(find.byKey(const Key('descuentoFacturaOferta')), findsNothing);
       final contado = find.byKey(const Key('precioContadoOferta'));
       expect(tester.widget<Text>(contado).data, r'$10,000.00');
-      expect(tester.getTopLeft(descuento).dy < tester.getTopLeft(contado).dy, isTrue);
 
-      // Se vuelve a encender: regresa el desglose con IVA.
+      // Se marca: el desglose con IVA.
       await tocar(tester, const Key('facturaOferta'));
       expect(tester.widget<Text>(contado).data, r'$11,600.00');
-      expect(find.byKey(const Key('descuentoFacturaOferta')), findsNothing);
       expect(find.byKey(const Key('ivaOferta')), findsOneWidget);
+
+      // Se desmarca: de vuelta sin IVA.
+      await tocar(tester, const Key('facturaOferta'));
+      expect(tester.widget<Text>(contado).data, r'$10,000.00');
+      expect(find.byKey(const Key('ivaOferta')), findsNothing);
     });
 
     testWidgets('las opciones de pago cambian con la factura', (tester) async {
       await abrir(tester, ofertaIva);
       await tocar(tester, const Key('otrasOpcionesPago'));
       final msi18 = find.byKey(const Key('formaPago-18'));
-      expect(find.descendant(of: msi18, matching: find.text(r'18 × $868.92')), findsOneWidget);
-      await tocar(tester, const Key('facturaOferta'));
       expect(find.descendant(of: msi18, matching: find.text(r'18 × $749.07')), findsOneWidget);
+      await tocar(tester, const Key('facturaOferta'));
+      expect(find.descendant(of: msi18, matching: find.text(r'18 × $868.92')), findsOneWidget);
     });
 
     testWidgets('sin factura y 18 MSI en la cotización: llega así a la pantalla de pago', (tester) async {
       await abrir(tester, ofertaIva);
-      await tocar(tester, const Key('facturaOferta'));
       await tocar(tester, const Key('otrasOpcionesPago'));
       await tocar(tester, const Key('formaPago-18'));
       expect(find.text('Elegiste: 18 meses sin intereses'), findsOneWidget);
 
       await tocar(tester, const Key('adquirirOferta-cita-1'));
-      expect(tester.widget<SwitchListTile>(find.byKey(const Key('requiereFactura'))).value, isFalse);
+      expect(tester.widget<CasillaFactura>(find.byKey(const Key('requiereFactura'))).value, isFalse);
       // Sin factura: anticipo de contado 4,000.
       expect(find.text(r'$4,000.00'), findsOneWidget);
       await tester.scrollUntilVisible(
@@ -524,7 +528,7 @@ void main() {
     testWidgets('de contado (por omisión): la tarjeta queda al final y sin aviso', (tester) async {
       await abrir(tester, ofertaIva);
       await tocar(tester, const Key('adquirirOferta-cita-1'));
-      expect(tester.widget<SwitchListTile>(find.byKey(const Key('requiereFactura'))).value, isTrue);
+      expect(tester.widget<CasillaFactura>(find.byKey(const Key('requiereFactura'))).value, isFalse);
       await tester.scrollUntilVisible(
         find.byKey(const Key('anticipoTarjeta')),
         200,
@@ -587,12 +591,12 @@ void main() {
       expect(find.byKey(const Key('opcionOferta-2')), findsOneWidget);
       expect(find.text('Nogal'), findsOneWidget);
       expect(find.text('Incluye instalación'), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$11,600.00');
+      expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$10,000.00');
 
       await tocar(tester, const Key('opcionOferta-2'));
       expect(find.text('Con luz LED'), findsOneWidget);
       expect(find.text('Nogal'), findsNothing);
-      expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$17,400.00');
+      expect(tester.widget<Text>(find.byKey(const Key('precioContadoOferta'))).data, r'$15,000.00');
       expect(find.text('Adquirir la opción 2'), findsOneWidget);
     });
 
@@ -601,7 +605,7 @@ void main() {
       await tocar(tester, const Key('opcionOferta-2'));
       await tocar(tester, const Key('adquirirOferta-cita-1#2'));
       await tocar(tester, const Key('anticipoEfectivo'));
-      expect(find.text(r'Entrega $8,700.00 a Ana López'), findsOneWidget);
+      expect(find.text(r'Entrega $7,500.00 a Ana López'), findsOneWidget);
       await tocar(tester, const Key('turnoArquitecto'));
       for (final d in ['4', '8', '2', '7']) {
         await tocar(tester, Key('pin-$d'));

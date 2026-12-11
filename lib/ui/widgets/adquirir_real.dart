@@ -10,6 +10,7 @@ import '../../data/models.dart';
 import '../../state/app_scope.dart';
 import '../../theme.dart';
 import '../../util/formato.dart';
+import 'casilla_factura.dart';
 import 'comunes.dart';
 import 'dato_copiable.dart';
 
@@ -108,7 +109,7 @@ class AdquirirOpcionesPage extends StatefulWidget {
     required this.oferta,
     required this.inicial,
     this.iniciales,
-    this.factura = true,
+    this.factura = false,
     this.cotizar,
     this.adquirir,
     this.abrir,
@@ -179,7 +180,8 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
         opciones: (_marcadas.toList()..sort()),
         modalidad: _modalidad,
         metodo: _metodoActual,
-        factura: _factura,
+        // Sin casilla (oferta sin IVA): como siempre, con factura.
+        factura: _factura || !widget.oferta.eligeFactura,
         plazo: _aMeses ? _plazo : 0,
         monto: _modalidad == 'apartado' ? num.tryParse(_monto.text.replaceAll(RegExp(r'[^0-9]'), '')) : null,
         requestId: _requestId,
@@ -449,12 +451,11 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
           const SizedBox(height: 8),
         ],
         if (o.eligeFactura)
-          SwitchListTile(
+          CasillaFactura(
             key: const Key('facturaCompra'),
-            contentPadding: EdgeInsets.zero,
             value: _factura,
+            ivaPct: o.ivaPct,
             onChanged: (v) => _cambiar(() => _factura = v),
-            title: const Text('Requiero factura'),
           ),
         const _Titulo('¿Cuánto pagas hoy?'),
         Wrap(

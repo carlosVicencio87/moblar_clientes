@@ -8,6 +8,7 @@ import '../../state/app_scope.dart';
 import '../../theme.dart';
 import '../../util/formato.dart';
 import '../compra_detalle_page.dart';
+import 'casilla_factura.dart';
 import 'comunes.dart';
 import 'contacto.dart';
 import 'detalle_mueble.dart' show ampliarImagen;
@@ -69,11 +70,12 @@ class TarjetaOfertaVisita extends StatefulWidget {
   State<TarjetaOfertaVisita> createState() => _TarjetaOfertaVisitaState();
 }
 
-/// C5 (Carlos, 2026-10-22): "Requiero factura" cambia los precios al momento
-/// (apagado = "descuento por no facturar") y "Otras opciones de pago" deja
+/// C5 (Carlos, 2026-10-22): "Necesito factura" cambia los precios al momento
+/// (apagada por omisión desde 2026-12-11) y "Otras opciones de pago" deja
 /// elegir la forma de pago. Las dos elecciones pasan a "Inicia tu proyecto".
 class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
-  bool _factura = true;
+  // Apagada por omisión (Carlos, 2026-12-11): el IVA confundía al cliente.
+  bool _factura = false;
 
   /// Forma de pago elegida: ver [AdquirirOfertaPage.plazo].
   int _plazo = plazoContado;
@@ -330,9 +332,9 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
                   ),
                 if (elige && o.eligeFactura) ...[
                   const SizedBox(height: 8),
-                  _InterruptorFactura(
-                    factura: _factura,
-                    ahorro: menosAbono(o.precioContado, o.variante(factura: false).precioContado),
+                  CasillaFactura(
+                    key: const Key('facturaOferta'),
+                    value: _factura,
                     ivaPct: o.ivaPct,
                     onChanged: _cambiarFactura,
                   ),
@@ -343,11 +345,7 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
                 if (comprasOp.isNotEmpty)
                   PrecioAdquirido(compra: comprasOp.first)
                 else
-                  _Precios(
-                    oferta: v,
-                    // Sin factura: el precio con factura y el descuento por no facturar.
-                    conFactura: o.eligeFactura && !factura ? o : null,
-                  ),
+                  _Precios(oferta: v),
                 if (elige) ...[
                   const SizedBox(height: 4),
                   _OtrasOpciones(
@@ -881,51 +879,6 @@ class _InfoMueble extends StatelessWidget {
   }
 }
 
-/// "Requiero factura": encendido por omisión. Apagado, todos los precios
-/// pasan a la variante sin IVA que manda el servidor (SOLO DEMO: pendiente
-/// de validar con el contador).
-class _InterruptorFactura extends StatelessWidget {
-  const _InterruptorFactura({
-    required this.factura,
-    required this.ahorro,
-    required this.ivaPct,
-    required this.onChanged,
-  });
-
-  final bool factura;
-  final num ahorro;
-  final num ivaPct;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    // Material (no Container con color): el ListTile pinta su toque en el
-    // Material más cercano y un fondo intermedio lo taparía.
-    return Material(
-      color: MoblarColors.surfaceSubtle,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: MoblarColors.border),
-      ),
-      child: SwitchListTile(
-        key: const Key('facturaOferta'),
-        value: factura,
-        onChanged: onChanged,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        title: const Text('Requiero factura', style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          factura
-              ? 'Precios con IVA (${ivaPct.round()}%).'
-              : 'Sin factura: descuento de ${dinero(ahorro)}.',
-          key: const Key('detalleFacturaOferta'),
-          style: const TextStyle(fontSize: 12),
-        ),
-      ),
-    );
-  }
-}
-
 /// Precio de lista y su mensualidad; abajo, en verde, el precio más bajo:
 /// de contado (efectivo o transferencia), con su desglose.
 /// El precio por el que el cliente adquirió (2026-11-20): una sola cifra.
@@ -972,18 +925,13 @@ class PrecioAdquirido extends StatelessWidget {
 }
 
 class _Precios extends StatelessWidget {
-  const _Precios({required this.oferta, this.conFactura});
+  const _Precios({required this.oferta});
 
   final OfertaVisita oferta;
-
-  /// La oferta con factura, cuando el cliente la quitó: para mostrar el
-  /// "descuento por no facturar" (decisión de Carlos, 2026-10-22).
-  final OfertaVisita? conFactura;
 
   @override
   Widget build(BuildContext context) {
     final o = oferta;
-    final cf = conFactura;
     const verde = Color(0xFF065F46);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1036,18 +984,6 @@ class _Precios extends StatelessWidget {
                   clave: const Key('ivaOferta'),
                   etiqueta: 'IVA (${o.ivaPct.round()}%)',
                   valor: dinero(o.iva),
-                ),
-              ] else if (cf != null) ...[
-                const SizedBox(height: 6),
-                _Renglon(
-                  clave: const Key('precioConFacturaOferta'),
-                  etiqueta: 'Precio con factura',
-                  valor: dinero(cf.precioContado),
-                ),
-                _Renglon(
-                  clave: const Key('descuentoFacturaOferta'),
-                  etiqueta: 'Descuento por no facturar',
-                  valor: '−${dinero(menosAbono(cf.precioContado, o.precioContado))}',
                 ),
               ],
               const SizedBox(height: 6),
