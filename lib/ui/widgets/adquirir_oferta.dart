@@ -7,6 +7,7 @@ import '../../theme.dart';
 import '../../util/formato.dart';
 import '../abonar_proyecto_page.dart';
 import '../estado_cuenta.dart';
+import 'casilla_factura.dart';
 import 'comunes.dart';
 import 'pago_visita.dart' show AvisoDemo, DemoPagosVisita, EfectivoPinPage, TransferenciaPagoPage;
 
@@ -22,9 +23,9 @@ import 'pago_visita.dart' show AvisoDemo, DemoPagosVisita, EfectivoPinPage, Tran
 //     solo la comisión base de Clip; Carlos, 2026-10-05). En la demo
 //     NO se abre ningún link: el link de Clip sigue apagado hasta que los
 //     stakeholders lo aprueben.
-// Factura (Carlos, 2026-10-05): "Requiero factura" viene marcada (precios con
-// IVA). Si el cliente la desmarca, todos los montos pasan a la variante sin
-// IVA que manda el servidor. SOLO DEMO: pendiente de validar con el contador.
+// Factura: "Necesito factura" viene APAGADA desde 2026-12-11 (precios sin IVA;
+// el IVA confundía al cliente). Si la marca, todos los montos pasan a la
+// variante con IVA. SOLO DEMO: pendiente de validar con el contador.
 // Los montos vienen del servidor (clienteOfertaVisita.ts). Nada se guarda:
 // el resultado vive en memoria (DemoAnticipos) mientras la app está abierta.
 //
@@ -171,7 +172,7 @@ class AdquirirOfertaPage extends StatefulWidget {
     super.key,
     required this.oferta,
     this.montoVisita = 0,
-    this.factura = true,
+    this.factura = false,
     this.plazo = plazoContado,
   });
 
@@ -312,21 +313,11 @@ class _AdquirirOfertaPageState extends State<AdquirirOfertaPage> {
           ),
           if (base.eligeFactura) ...[
             const SizedBox(height: 12),
-            Card(
-              child: SwitchListTile(
-                key: const Key('requiereFactura'),
-                value: _factura,
-                onChanged: (v) => setState(() => _factura = v),
-                title: const Text('Requiero factura', style: TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(
-                  _factura
-                      ? 'Precio de tu mueble ${dinero(base.subtotal)} + IVA '
-                          '(${base.ivaPct.round()}%) ${dinero(base.iva)}.'
-                      : 'Descuento por no facturar: '
-                          '−${dinero(menosAbono(base.precioContado, base.variante(factura: false).precioContado))}.',
-                  key: const Key('detalleFactura'),
-                ),
-              ),
+            CasillaFactura(
+              key: const Key('requiereFactura'),
+              value: _factura,
+              ivaPct: base.ivaPct,
+              onChanged: (v) => setState(() => _factura = v),
             ),
           ],
           if (o.permiteApartar) ...[
