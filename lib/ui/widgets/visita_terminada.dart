@@ -304,7 +304,7 @@ class VisitaTerminadaPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        dinero(o.precioContado),
+                        dinero(o.variante(factura: false).precioContado),
                         style: const TextStyle(
                           fontSize: 34,
                           height: 1.1,
@@ -313,11 +313,11 @@ class VisitaTerminadaPage extends StatelessWidget {
                         ),
                       ),
                       const Text('de contado', style: TextStyle(color: MoblarColors.textMuted)),
-                      if (o.meses > 0 && o.mensualidad > 0)
+                      if (o.variante(factura: false).meses > 0 && o.variante(factura: false).mensualidad > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            'o ${o.meses} meses sin intereses de ${dinero(o.mensualidad)}',
+                            'o ${o.variante(factura: false).meses} meses sin intereses de ${dinero(o.variante(factura: false).mensualidad)}',
                             style: const TextStyle(color: MoblarColors.textSecondary),
                           ),
                         ),
