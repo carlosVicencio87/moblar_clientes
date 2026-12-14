@@ -263,6 +263,7 @@ class _TarjetaOfertaVisitaState extends State<TarjetaOfertaVisita> {
                     ? {for (final x in _ofertas) if (widget.oferta.opcionesAdquiridas.contains(x.opcion)) x.opcion}
                     : {for (final x in _ofertas) if (anticipos.containsKey(x.clave)) x.opcion},
                 onElegir: _elegirOpcion,
+                factura: _factura,
               ),
             ),
           const SizedBox(height: 12),
@@ -793,8 +794,11 @@ class _SelectorOpciones extends StatelessWidget {
     required this.seleccion,
     required this.adquiridas,
     required this.onElegir,
+    this.factura = false,
   });
 
+  /// Precios de las opciones sin IVA salvo que pida factura (2026-12-14).
+  final bool factura;
   final List<OfertaVisita> opciones;
   final int seleccion;
   final Set<int> adquiridas;
@@ -823,7 +827,7 @@ class _SelectorOpciones extends StatelessWidget {
                 avatar: adquiridas.contains(opciones[i].opcion)
                     ? const Icon(Icons.check_circle, size: 18, color: MoblarColors.ahorro)
                     : null,
-                label: Text('Opción ${opciones[i].opcion} · ${dinero(opciones[i].precioContado)}'),
+                label: Text('Opción ${opciones[i].opcion} · ${dinero(opciones[i].variante(factura: factura).precioContado)}'),
               ),
           ],
         ),

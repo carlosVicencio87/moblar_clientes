@@ -615,6 +615,15 @@ void main() {
       expect(find.text('Adquirir la opción 2'), findsOneWidget);
     });
 
+    testWidgets('los botones de opción muestran el precio sin IVA; con factura, con IVA (2026-12-14)', (tester) async {
+      await abrir(tester, ofertaOpciones);
+      expect(find.text(r'Opción 2 · $15,000.00'), findsOneWidget);
+      expect(find.text(r'Opción 2 · $17,400.00'), findsNothing);
+      await tocar(tester, const Key('facturaOferta'));
+      expect(find.text(r'Opción 2 · $17,400.00'), findsOneWidget);
+      expect(find.text(r'Opción 2 · $15,000.00'), findsNothing);
+    });
+
     testWidgets('adquirir la opción 2 no adquiere la 1; se pueden adquirir las dos', (tester) async {
       await abrir(tester, ofertaOpciones);
       await tocar(tester, const Key('opcionOferta-2'));
