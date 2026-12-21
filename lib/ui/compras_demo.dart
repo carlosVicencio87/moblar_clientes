@@ -237,6 +237,8 @@ Compra compraDeLaApp(Inicio datos, OfertaVisita base, CompraOferta k) {
           concepto: k.resumen.split(' · ').first,
           metodo: k.metodo,
           validado: validada,
+          // El ERP lo sirve con el id de la compra (2026-12-21).
+          tieneComprobante: k.comprobante,
         ),
       ],
     ),
