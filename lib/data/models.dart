@@ -602,7 +602,7 @@ class CompraOferta {
 }
 
 /// Lo que costaría la compra a un plazo de MSI (2026-12-22): lo calcula el
-/// servidor con el total que descuenta Clip en ese plazo.
+/// servidor con la comisión de Clip de ese plazo.
 class PlazoCompra {
   const PlazoCompra({
     required this.meses,
