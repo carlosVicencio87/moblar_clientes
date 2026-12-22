@@ -68,11 +68,15 @@ void main() {
     expect(c.cuenta!.enRevision, 1160);
     expect(c.cuenta!.saldo, 2320);
     expect(c.lineaTiempo.mensaje, contains('validando tu pago'));
+    // Su comprobante se pide con el id de la compra.
+    expect(c.cuenta!.pagos.single.tieneComprobante, isTrue);
+    expect(c.cuenta!.pagos.single.id, 'k-1');
   });
 
   test('sin comprobante lo pide', () {
     final c = comprasDeLaApp(inicio(compras: [compra({'comprobante': false})])).single;
     expect(c.lineaTiempo.mensaje, contains('Falta tu comprobante'));
+    expect(c.cuenta!.pagos.single.tieneComprobante, isFalse);
   });
 
   test('pagada, con su cotización formal firmada: anticipo cubierto y folio', () {
