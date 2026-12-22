@@ -1091,7 +1091,7 @@ class _Renglon extends StatelessWidget {
 }
 
 /// "Otras opciones de pago": contado y, con tarjeta, un solo pago y cada plazo
-/// de MSI con su total (a meses, siempre el precio de lista; 2026-11-12). Se puede
+/// de MSI con su total (a menos meses, menor precio; 2026-12-22). Se puede
 /// elegir una; la elección pasa a "Inicia tu proyecto".
 class _OtrasOpciones extends StatelessWidget {
   const _OtrasOpciones({required this.oferta, required this.plazo, this.onElegir});
@@ -1150,7 +1150,7 @@ class _OtrasOpciones extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
-              'A meses sin intereses pagas el precio de lista; de contado aprovechas tu descuento.',
+              'De contado pagas el precio más bajo. A meses sin intereses, entre menos meses, menor es el total.',
               style: TextStyle(fontSize: 12, color: MoblarColors.textMuted),
             ),
           ),

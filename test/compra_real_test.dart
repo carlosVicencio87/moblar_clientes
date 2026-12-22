@@ -269,7 +269,7 @@ void main() {
     expect(find.byKey(const Key('metodo-tarjeta')), findsOneWidget);
   });
 
-  testWidgets('de contado: lista tachada y su descuento; a meses, el precio de lista sin descuento (2026-11-12)', (tester) async {
+  testWidgets('de contado: lista tachada y su descuento; a meses, el total del plazo sin descuento', (tester) async {
     const conLista = CotizacionCompra(
       total: 406,
       pago: 203,
@@ -315,9 +315,47 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('listaTachadaCompra')), findsNothing);
     expect(find.byKey(const Key('descuentoContadoCompra')), findsNothing);
-    expect(find.text(r'$624.61'), findsOneWidget, reason: 'total a meses = precio de lista');
+    expect(find.text(r'$624.61'), findsOneWidget, reason: 'total a meses');
     expect(find.text(r'$203.00'), findsNothing, reason: 'a meses no se muestra el monto de contado');
     expect(find.byKey(const Key('mensualidadCompra')), findsOneWidget);
+  });
+
+  testWidgets('cada plazo muestra su mensualidad y el desglose cambia con él (2026-12-22)', (tester) async {
+    // Compra de $10,000 de contado, como la manda el ERP (compraOferta.ts).
+    Map<String, dynamic> cuerpo(num cobro) => {
+          'total': 10000, 'pago': 10000, 'cobro': cobro, 'comision': 0, 'liquida': true,
+          'anticipo': 5000, 'apartadoMinimo': 1000, 'faltaFabricacion': 0,
+          'lista': 15383.97, 'descuentoPct': 35, 'totalCobro': cobro,
+          'plazos': [
+            {'meses': 3, 'cobro': 10962.68, 'mensualidad': 3654.23, 'totalCobro': 10962.68},
+            {'meses': 12, 'cobro': 12238.9, 'mensualidad': 1019.91, 'totalCobro': 12238.9},
+            {'meses': 24, 'cobro': 15383.97, 'mensualidad': 641, 'totalCobro': 15383.97},
+          ],
+        };
+    await abrirPagina(
+      tester,
+      AdquirirOpcionesPage(
+        oferta: OfertaVisita.fromJson(oferta()),
+        inicial: 1,
+        cotizar: (p) async => CotizacionCompra.fromJson(cuerpo(p.plazo == 3 ? 10962.68 : p.plazo == 12 ? 12238.9 : 10000)),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('metodo-meses')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    Finder en(String clave, String texto) =>
+        find.descendant(of: find.byKey(Key(clave)), matching: find.text(texto));
+    expect(en('plazo-3', r'$3,654.23 al mes'), findsOneWidget);
+    expect(en('plazo-24', r'$641.00 al mes'), findsOneWidget);
+    expect(en('desgloseCompra', r'$12,238.90'), findsNWidgets(2));
+    expect(find.text(r'12 pagos de $1,019.91 sin intereses'), findsOneWidget);
+
+    // Al tocar otro plazo el monto cambia al instante, sin esperar al servidor.
+    await tester.tap(find.byKey(const Key('plazo-3')));
+    await tester.pump();
+    expect(en('desgloseCompra', r'$10,962.68'), findsNWidgets(2));
+    expect(en('desgloseCompra', r'$12,238.90'), findsNothing);
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(find.text(r'3 pagos de $3,654.23 sin intereses'), findsOneWidget);
   });
 
   testWidgets('efectivo con PIN equivocado: avisa y borra el PIN', (tester) async {
