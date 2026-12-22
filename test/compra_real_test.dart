@@ -327,8 +327,8 @@ void main() {
           'anticipo': 5000, 'apartadoMinimo': 1000, 'faltaFabricacion': 0,
           'lista': 15383.97, 'descuentoPct': 35, 'totalCobro': cobro,
           'plazos': [
-            {'meses': 3, 'cobro': 10962.68, 'mensualidad': 3654.23, 'totalCobro': 10962.68},
-            {'meses': 12, 'cobro': 12238.9, 'mensualidad': 1019.91, 'totalCobro': 12238.9},
+            {'meses': 3, 'cobro': 10930.27, 'mensualidad': 3643.43, 'totalCobro': 10930.27},
+            {'meses': 12, 'cobro': 12212.21, 'mensualidad': 1017.69, 'totalCobro': 12212.21},
             {'meses': 24, 'cobro': 15383.97, 'mensualidad': 641, 'totalCobro': 15383.97},
           ],
         };
@@ -337,25 +337,25 @@ void main() {
       AdquirirOpcionesPage(
         oferta: OfertaVisita.fromJson(oferta()),
         inicial: 1,
-        cotizar: (p) async => CotizacionCompra.fromJson(cuerpo(p.plazo == 3 ? 10962.68 : p.plazo == 12 ? 12238.9 : 10000)),
+        cotizar: (p) async => CotizacionCompra.fromJson(cuerpo(p.plazo == 3 ? 10930.27 : p.plazo == 12 ? 12212.21 : 10000)),
       ),
     );
     await tester.tap(find.byKey(const Key('metodo-meses')));
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     Finder en(String clave, String texto) =>
         find.descendant(of: find.byKey(Key(clave)), matching: find.text(texto));
-    expect(en('plazo-3', r'$3,654.23 al mes'), findsOneWidget);
+    expect(en('plazo-3', r'$3,643.43 al mes'), findsOneWidget);
     expect(en('plazo-24', r'$641.00 al mes'), findsOneWidget);
-    expect(en('desgloseCompra', r'$12,238.90'), findsNWidgets(2));
-    expect(find.text(r'12 pagos de $1,019.91 sin intereses'), findsOneWidget);
+    expect(en('desgloseCompra', r'$12,212.21'), findsNWidgets(2));
+    expect(find.text(r'12 pagos de $1,017.69 sin intereses'), findsOneWidget);
 
     // Al tocar otro plazo el monto cambia al instante, sin esperar al servidor.
     await tester.tap(find.byKey(const Key('plazo-3')));
     await tester.pump();
-    expect(en('desgloseCompra', r'$10,962.68'), findsNWidgets(2));
-    expect(en('desgloseCompra', r'$12,238.90'), findsNothing);
+    expect(en('desgloseCompra', r'$10,930.27'), findsNWidgets(2));
+    expect(en('desgloseCompra', r'$12,212.21'), findsNothing);
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text(r'3 pagos de $3,654.23 sin intereses'), findsOneWidget);
+    expect(find.text(r'3 pagos de $3,643.43 sin intereses'), findsOneWidget);
   });
 
   testWidgets('efectivo con PIN equivocado: avisa y borra el PIN', (tester) async {
