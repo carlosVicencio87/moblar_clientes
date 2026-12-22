@@ -601,6 +601,39 @@ class CompraOferta {
       );
 }
 
+/// Lo que costaría la compra a un plazo de MSI (2026-12-22): lo calcula el
+/// servidor con la comisión de Clip de ese plazo.
+class PlazoCompra {
+  const PlazoCompra({
+    required this.meses,
+    required this.cobro,
+    required this.mensualidad,
+    required this.totalCobro,
+  });
+
+  final int meses;
+
+  /// Lo que se carga hoy a la tarjeta.
+  final num cobro;
+  final num mensualidad;
+
+  /// Total del proyecto a este plazo.
+  final num totalCobro;
+
+  static List<PlazoCompra> lista(Object? v) => v is! List
+      ? const []
+      : [
+          for (final x in v.whereType<Map<String, dynamic>>())
+            if ((_n(x['meses']) ?? 0) > 0 && (_n(x['cobro']) ?? 0) > 0)
+              PlazoCompra(
+                meses: _n(x['meses'])!.toInt(),
+                cobro: _n(x['cobro'])!,
+                mensualidad: _n(x['mensualidad']) ?? 0,
+                totalCobro: _n(x['totalCobro']) ?? _n(x['cobro'])!,
+              ),
+        ];
+}
+
 /// Desglose de una compra (POST /citas/:id/adquirir con cotizar).
 class CotizacionCompra {
   const CotizacionCompra({
@@ -616,7 +649,11 @@ class CotizacionCompra {
     this.descuentoPct = 0,
     this.totalCobro,
     this.visita = 0,
+    this.plazos = const [],
   });
+
+  /// Cada plazo de MSI con su precio; vacío = servidor anterior o al apartar.
+  final List<PlazoCompra> plazos;
 
   /// Visita ya pagada en efectivo que se descuenta de lo que paga hoy
   /// (2026-11-14); 0 si no hay.
@@ -628,7 +665,8 @@ class CotizacionCompra {
   /// Descuento de contado sobre la lista, en % (2026-11-12).
   final num descuentoPct;
 
-  /// Total del proyecto con la forma de pago elegida (a meses = lista).
+  /// Total del proyecto con la forma de pago elegida (a meses, con la
+  /// comisión de ese plazo).
   /// null = servidor anterior: se usa [total].
   final num? totalCobro;
 
@@ -654,6 +692,7 @@ class CotizacionCompra {
         descuentoPct: _n(j['descuentoPct']) ?? 0,
         totalCobro: _n(j['totalCobro']),
         visita: _n(j['visita']) ?? 0,
+        plazos: PlazoCompra.lista(j['plazos']),
       );
 }
 

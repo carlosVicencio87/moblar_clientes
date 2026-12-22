@@ -189,6 +189,9 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
       );
 
   bool get _aMeses => _metodo == 'meses' && _modalidad != 'apartado';
+  /// El precio de [meses] en la última cotización; null si el servidor no lo manda.
+  PlazoCompra? _precioPlazo(int meses) => _cot?.plazos.where((x) => x.meses == meses).firstOrNull;
+
   String get _metodoActual => _metodo == 'meses' ? 'tarjeta' : _metodo;
 
   /// Transferencia: con su comprobante. Efectivo: con el PIN del arquitecto.
@@ -520,8 +523,26 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
             runSpacing: 8,
             children: [
               for (final m in _plazosMsi)
-                _Eleccion(compacta: true, clave: 'plazo-$m', texto: '$m meses', elegida: _plazo == m, onTap: () => _cambiar(() => _plazo = m)),
+                _Eleccion(
+                  compacta: true,
+                  clave: 'plazo-$m',
+                  texto: '$m meses',
+                  detalle: switch (_precioPlazo(m)) {
+                    final x? => '${dinero(x.mensualidad)} al mes',
+                    null => null,
+                  },
+                  elegida: _plazo == m,
+                  onTap: () => _cambiar(() => _plazo = m),
+                ),
             ],
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              'Entre menos meses, menor es el total que pagas.',
+              key: Key('notaPlazos'),
+              style: TextStyle(fontSize: 12, color: MoblarColors.textMuted),
+            ),
           ),
         ],
         const SizedBox(height: 16),
@@ -537,19 +558,19 @@ class _AdquirirOpcionesPageState extends State<AdquirirOpcionesPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // A meses (2026-11-12): precio de lista, sin descuento; se
+                  // A meses (2026-12-22): el precio del plazo elegido; se
                   // muestra el total a meses y lo que se carga hoy, sin el
                   // monto de contado (el cliente no ve comisión).
                   if (_aMeses) ...[
-                    _Renglon('Total de tu proyecto', dinero(c.totalCobro ?? c.total)),
+                    _Renglon('Total de tu proyecto', dinero(_precioPlazo(_plazo)?.totalCobro ?? c.totalCobro ?? c.total)),
                     if (c.visita > 0) _RenglonVisita(c.visita),
                     _Renglon(
                       c.liquida ? 'Se cargará a tu tarjeta ($_plazo meses)' : 'Pagas hoy con tu tarjeta ($_plazo meses)',
-                      dinero(c.cobro),
+                      dinero(_precioPlazo(_plazo)?.cobro ?? c.cobro),
                       fuerte: true,
                     ),
                     Text(
-                      '$_plazo pagos de ${dinero(c.cobro / _plazo)} sin intereses',
+                      '$_plazo pagos de ${dinero(_precioPlazo(_plazo)?.mensualidad ?? c.cobro / _plazo)} sin intereses',
                       key: const Key('mensualidadCompra'),
                       style: const TextStyle(fontSize: 13, color: MoblarColors.textSecondary),
                     ),
@@ -728,7 +749,12 @@ class _Eleccion extends StatelessWidget {
     if (compacta) {
       return ChoiceChip(
         key: Key(clave),
-        label: Text(texto),
+        label: detalle == null
+            ? Text(texto)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text(texto), Text(detalle!, style: const TextStyle(fontSize: 11.5))],
+              ),
         selected: elegida,
         showCheckmark: false,
         onSelected: (_) => onTap(),
