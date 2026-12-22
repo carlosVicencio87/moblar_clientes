@@ -846,7 +846,17 @@ class Cotizacion {
     this.citaId,
     this.firmadaEl,
     this.opcion,
+    this.firmaPendiente = false,
   });
+
+  /// Ya pagó (transferencia con comprobante, tarjeta, efectivo con el PIN del
+  /// arquitecto o un abono) y falta su firma: la app se la pide (2026-12-18).
+  /// Lo decide el ERP.
+  final bool firmaPendiente;
+
+  /// Hay que pedirle la firma ahora: pagó, la cotización formal existe y no
+  /// ha firmado.
+  bool get pideFirma => firmaPendiente && tienePdf && !firmada;
 
   /// Opción de la oferta a la que corresponde (2026-10-27); null = no se sabe.
   final int? opcion;
@@ -877,6 +887,7 @@ class Cotizacion {
         citaId: _sn(j['citaId']),
         firmadaEl: j['firma'] is Map ? _sn((j['firma'] as Map)['fecha']) : null,
         opcion: _n(j['opcion'])?.toInt(),
+        firmaPendiente: j['firmaPendiente'] == true,
         precio: _n(j['precio']),
         comprado: j['comprado'] == true,
         marca: Marca.fromJson(_mapa(j['marca'])),

@@ -9,6 +9,7 @@ import 'compras_demo.dart';
 import 'cotizaciones_tab.dart';
 import 'navegacion.dart';
 import 'widgets/aviso_arquitecto.dart';
+import 'widgets/firma_pendiente.dart';
 import 'widgets/adquirir_oferta.dart' show DemoAnticipos, ResultadoAnticipo;
 import 'widgets/persistencia_demo.dart';
 import 'widgets/llegada_qr.dart';
@@ -114,6 +115,8 @@ class _HomeShellState extends State<HomeShell> {
             _AvisoDesactualizado(mensaje: state.errorCarga!, onReintentar: state.refrescar),
           if (state.avisoPago != null)
             _AvisoPago(mensaje: state.avisoPago!, onCerrar: state.cerrarAvisoPago),
+          // Pagó y falta su firma (2026-12-18): se queda hasta que firme.
+          if (!state.soporte) FranjaFirmaPendiente(cotizaciones: cotizacionesPorFirmar(datos)),
           // "Tu arquitecto va en camino / llegó" (sin push todavía).
           const AvisoArquitecto(),
           Expanded(
@@ -135,7 +138,9 @@ class _HomeShellState extends State<HomeShell> {
 
     // Cuando el arquitecto llega, alerta con el QR esté donde esté el cliente;
     // cuando termina, la pantalla para cubrir la visita.
-    return VigilanteFinVisita(
+    // Y después del pago, la firma de la cotización formal (2026-12-18).
+    return VigilanteFirma(
+      child: VigilanteFinVisita(
       child: VigilanteLlegada(
       child: Scaffold(
       appBar: AppBar(
@@ -188,6 +193,7 @@ class _HomeShellState extends State<HomeShell> {
                   },
               ],
             ),
+      ),
       ),
       ),
     );
