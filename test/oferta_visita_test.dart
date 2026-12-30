@@ -599,6 +599,17 @@ void main() {
       expect(ofertaIva.clave, 'cita-1');
     });
 
+    test('lee hasta 4 opciones (opcionesMax, igual que el ERP); la quinta no', () {
+      final oferta = OfertaVisita.fromJson({
+        ...jsonIva,
+        'opciones': [
+          for (var n = 1; n <= 5; n++) {...jsonIva, 'numero': n},
+        ],
+      });
+      expect(oferta.opciones.map((o) => o.opcion), [1, 2, 3, 4]);
+      expect(oferta.opciones.last.clave, 'cita-1#4');
+    });
+
     testWidgets('pestañas: cada opción con su precio y sus notas', (tester) async {
       await abrir(tester, ofertaOpciones);
       expect(find.text('Tu arquitecto te dejó 2 opciones'), findsOneWidget);
